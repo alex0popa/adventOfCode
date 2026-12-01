@@ -5,7 +5,7 @@
   "scripts": {
     "day": "tsx server.ts",
     "test": "tsx test.ts",
-    "dev": "tsx watch server.ts",
+    "dev": "tsx watch --include 'solutions/**/*.ts' --include 'helpers/**/*.ts' --include 'inputs/**' server.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
