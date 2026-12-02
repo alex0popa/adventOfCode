@@ -13,6 +13,7 @@ const N = COLORS.length;
     for (let i = 1; i < N; ++i) {
       if (program.includes(COLORS[i])) return i;
     }
+
     return N;
   };
 

@@ -3,10 +3,15 @@ import { showTheResult } from '../../helpers/showTheResult';
 
 (async () => {
   console.time('time');
-  const sortedByCounts = Array.from((await getInputForDay(__filename))
-    .trim().split('\n')
-    .reduce((map, id) => map.set(id, (map.get(id) ?? 0) + 1), new Map<string, number>())
-    .entries()
+  const sortedByCounts = Array.from(
+    (await getInputForDay(__filename))
+      .trim()
+      .split('\n')
+      .reduce(
+        (map, id) => map.set(id, (map.get(id) ?? 0) + 1),
+        new Map<string, number>(),
+      )
+      .entries(),
   )
     .sort(([, countA], [, countB]) => countB - countA)
     .map(([id]) => +id);
