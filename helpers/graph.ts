@@ -1,9 +1,13 @@
-/** Get all path of a tree from start node to end node */
+/**
+ * Enumerates paths from `start` to `end` in an adjacency-list graph.
+ * Every non-`end` reachable node must exist as a key in `routes`.
+ * `visitedCondition` controls which nodes are recorded in each path (and prevented from being revisited).
+ */
 export const getRoutes = (
   routes: { [key: string]: string[] },
   start: string,
   end: string,
-  visitedCondition = (_param: string) => true,
+  visitedCondition: (node: string) => boolean = () => true,
 ) => {
   const stack: [string, string[]][] = [[start, []]];
   const result: string[][] = [];
@@ -11,21 +15,26 @@ export const getRoutes = (
   while (stack.length) {
     const [node, visited] = stack.shift()!;
 
-    visitedCondition(node) && visited.push(node);
+    if (visitedCondition(node)) visited.push(node);
 
-    node === end
-      ? result.push(visited)
-      : routes[node].forEach((n) => {
-          !visited.includes(n) && stack.push([n, [...visited]]);
-        });
+    if (node === end) {
+      result.push(visited);
+    } else {
+      routes[node].forEach((n) => {
+        if (!visited.includes(n)) {
+          stack.push([n, [...visited]]);
+        }
+      });
+    }
   }
 
   return result;
 };
 
-/** Count paths from startId to endId that must visit all requiredNodes (any order).
- * Assumes the graph is acyclic or that all valid paths are finite.
- * Uses DP with a bitmask representing which required nodes have been visited.
+/**
+ * Count paths from `startId` to `endId` that visit all `requiredNodes` (any order) using bitmask DP.
+ * Assumes the subgraph reachable from `startId` is acyclic (reachable cycles cause infinite recursion).
+ * Always logs final summary stats to stdout.
  */
 export const countPathsBetweenWithRequiredVisits = ({
   startId,
@@ -50,22 +59,22 @@ export const countPathsBetweenWithRequiredVisits = ({
 
   const recurse = (nodeId: string, mask: number): number => {
     callCount++;
-    withDebug &&
+    if (withDebug) {
       console.log(
         `\n📍 Visiting ${nodeId} mask=${mask
           .toString(2)
           .padStart(requiredNodes.length, '0')} (call #${callCount})`,
       );
-    withDebug &&
       console.log(
         `   Cache keys:`,
         Array.from(memo.keys()).slice(-5).join(', ') || 'empty',
       );
+    }
 
     const key = `${nodeId}|${mask}`;
     const cached = memo.get(key);
     if (cached !== undefined) {
-      withDebug && console.log(`   ✅ HIT! Returning cached: ${cached}`);
+      if (withDebug) console.log(`   ✅ HIT! Returning cached: ${cached}`);
       return cached;
     }
 
@@ -73,17 +82,18 @@ export const countPathsBetweenWithRequiredVisits = ({
     const idx = requiredIndex.get(nodeId);
     if (idx !== undefined) {
       nextMask = mask | (1 << idx);
-      withDebug &&
+      if (withDebug) {
         console.log(
           `   ⛳ Required node ${nodeId} visited → mask now ${nextMask
             .toString(2)
             .padStart(requiredNodes.length, '0')}`,
         );
+      }
     }
 
     if (nodeId === endId) {
       const result = nextMask === fullMask ? 1 : 0;
-      withDebug &&
+      if (withDebug) {
         console.log(
           `   🎯 Reached end ${endId}. mask=${nextMask
             .toString(2)
@@ -91,15 +101,18 @@ export const countPathsBetweenWithRequiredVisits = ({
             result ? '✅ ALL MET' : '❌ MISSING'
           }`,
         );
+      }
       memo.set(key, result);
       return result;
     }
 
     const children = tree.get(nodeId) ?? [];
-    withDebug && console.log(`   Children: [${children.join(', ')}]`);
+    if (withDebug) console.log(`   Children: [${children.join(', ')}]`);
 
     if (children.length === 0) {
-      withDebug && console.log(`   🍂 DEAD END (no children, not target): +0`);
+      if (withDebug) {
+        console.log(`   🍂 DEAD END (no children, not target): +0`);
+      }
       memo.set(key, 0);
       return 0;
     }
@@ -108,13 +121,14 @@ export const countPathsBetweenWithRequiredVisits = ({
     for (const child of children) {
       result += recurse(child, nextMask);
     }
-    withDebug &&
+    if (withDebug) {
       console.log(
         `   🔢 Sum children paths to ${endId} with constraints: ${result}`,
       );
+    }
 
     memo.set(key, result);
-    withDebug && console.log(`   💾 CACHED ${key}: ${result}`);
+    if (withDebug) console.log(`   💾 CACHED ${key}: ${result}`);
     return result;
   };
 
@@ -130,6 +144,7 @@ export const countPathsBetweenWithRequiredVisits = ({
   return result;
 };
 
+/** Counts all paths from `startId` to `endId` in an acyclic directed graph using memoization. Always logs summary stats to stdout. */
 export const countPathsBetween = ({
   startId,
   endId,
@@ -146,37 +161,40 @@ export const countPathsBetween = ({
 
   const recurse = (nodeId: string): number => {
     callCount++;
-    withDebug && console.log(`\n📍 Visiting ${nodeId} (call #${callCount})`);
-    withDebug &&
+    if (withDebug) {
+      console.log(`\n📍 Visiting ${nodeId} (call #${callCount})`);
       console.log(
         `   Cache before:`,
         Array.from(memo.entries())
           .map(([k, v]) => `${k}:${v}`)
           .join(', ') || 'empty',
       );
+    }
 
     const cached = memo.get(nodeId);
     if (cached !== undefined) {
-      withDebug && console.log(`   ✅ HIT! Returning cached: ${cached}`);
+      if (withDebug) console.log(`   ✅ HIT! Returning cached: ${cached}`);
       return cached;
     }
 
     // If we've reached the target node, count this path
     if (nodeId === endId) {
-      withDebug && console.log(`   🎯 TARGET: ${nodeId} === ${endId} → +1`);
+      if (withDebug) console.log(`   🎯 TARGET: ${nodeId} === ${endId} → +1`);
       memo.set(nodeId, 1);
-      withDebug && console.log(`   💾 CACHED ${nodeId}: 1`);
+      if (withDebug) console.log(`   💾 CACHED ${nodeId}: 1`);
       return 1;
     }
 
     const children = tree.get(nodeId) ?? [];
-    withDebug && console.log(`   Children: [${children.join(', ')}]`);
+    if (withDebug) console.log(`   Children: [${children.join(', ')}]`);
 
     // If not at target and no children, this path does not reach the target
     if (children.length === 0) {
-      withDebug && console.log(`   🍂 DEAD END (no children, not target): +0`);
+      if (withDebug) {
+        console.log(`   🍂 DEAD END (no children, not target): +0`);
+      }
       memo.set(nodeId, 0);
-      withDebug && console.log(`   💾 CACHED ${nodeId}: 0`);
+      if (withDebug) console.log(`   💾 CACHED ${nodeId}: 0`);
       return 0;
     }
 
@@ -184,17 +202,20 @@ export const countPathsBetween = ({
     for (const child of children) {
       result += recurse(child);
     }
-    withDebug && console.log(`   🔢 Sum children paths to ${endId}: ${result}`);
+    if (withDebug) {
+      console.log(`   🔢 Sum children paths to ${endId}: ${result}`);
+    }
 
     memo.set(nodeId, result);
-    withDebug && console.log(`   💾 CACHED ${nodeId}: ${result}`);
-    withDebug &&
+    if (withDebug) {
+      console.log(`   💾 CACHED ${nodeId}: ${result}`);
       console.log(
         `   Cache after: `,
         Array.from(memo.entries())
           .map(([k, v]) => `${k}:${v}`)
           .join(', '),
       );
+    }
 
     return result;
   };
@@ -211,6 +232,7 @@ export const countPathsBetween = ({
 type NodeId = `${number}-${number}`; // row-col
 type TreeMap = Map<NodeId, NodeId[]>;
 
+/** Counts all paths from `rootId` to leaf nodes (nodes with no children) in an acyclic graph keyed by `${number}-${number}` (`row-col`). Uses positional args and always logs summary stats to stdout. */
 export const countPathsToLeaves = (
   rootId: NodeId,
   tree: TreeMap,
@@ -221,28 +243,29 @@ export const countPathsToLeaves = (
 
   const recurse = (nodeId: NodeId): number => {
     callCount++;
-    withDebug && console.log(`\n📍 Visiting ${nodeId} (call #${callCount})`);
-    withDebug &&
+    if (withDebug) {
+      console.log(`\n📍 Visiting ${nodeId} (call #${callCount})`);
       console.log(
         `   Cache before:`,
         Array.from(memo.entries())
           .map(([k, v]) => `${k}:${v}`)
           .join(', ') || 'empty',
       );
+    }
 
     const cached = memo.get(nodeId);
     if (cached !== undefined) {
-      withDebug && console.log(`   ✅ HIT! Returning cached: ${cached}`);
+      if (withDebug) console.log(`   ✅ HIT! Returning cached: ${cached}`);
       return cached;
     }
 
     const children = tree.get(nodeId) ?? [];
-    withDebug && console.log(`   Children: [${children.join(', ')}]`);
+    if (withDebug) console.log(`   Children: [${children.join(', ')}]`);
 
     let result: number;
     if (children.length === 0) {
       result = 1;
-      withDebug && console.log(`   🍃 LEAF: result = 1`);
+      if (withDebug) console.log(`   🍃 LEAF: result = 1`);
     } else {
       result = 0;
 
@@ -250,18 +273,19 @@ export const countPathsToLeaves = (
         result += recurse(child);
       }
 
-      withDebug && console.log(`   🔢 Sum children: ${result}`);
+      if (withDebug) console.log(`   🔢 Sum children: ${result}`);
     }
 
     memo.set(nodeId, result);
-    withDebug && console.log(`   💾 CACHED ${nodeId}: ${result}`);
-    withDebug &&
+    if (withDebug) {
+      console.log(`   💾 CACHED ${nodeId}: ${result}`);
       console.log(
         `   Cache after: `,
         Array.from(memo.entries())
           .map(([k, v]) => `${k}:${v}`)
           .join(', '),
       );
+    }
 
     return result;
   };

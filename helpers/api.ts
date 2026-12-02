@@ -10,6 +10,7 @@ const axiosConfig = {
   transformResponse: String,
 } as const;
 
+/** Downloads the personal puzzle input to `inputs/year_<Y>/day_<D>.in` using `SESSION` from `.env`. Target year directory must already exist (ensured by `server.ts`). */
 export const downloadPuzzle = async ({
   day = new Date().getDate(),
   year = new Date().getFullYear(),
@@ -32,6 +33,7 @@ export const downloadPuzzle = async ({
   }
 };
 
+/** Downloads the raw HTML puzzle page to `problems/year_<Y>/day_<D>.txt` using `SESSION` from `.env`. Target year directory must already exist (ensured by `server.ts`). */
 export const downloadStory = async ({
   day = new Date().getDate(),
   year = new Date().getFullYear(),
@@ -60,6 +62,7 @@ export const downloadStory = async ({
   }
 };
 
+/** Submits an answer for part 1 or 2 directly to `adventofcode.com` using `SESSION` from `.env`. */
 export const submitAnswer = async ({
   day = new Date().getDate(),
   year = new Date().getFullYear(),

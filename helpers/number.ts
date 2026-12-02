@@ -2,15 +2,8 @@
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
 /**
- * Performing operations (+, *) on normal numbers, the values ​​will reach extremely
- * high values ​​that cannot be held in a variable of type int or bigint, so the
- * solution is to use Least Common Multiple - lcm.
- *
- * Want to know for each item if it is divisible by X, Y,.. (ex: 23, 19, 13, 17)
- * If wanna know if it's divisible by 23, just need to keep track of the number modulo 23.
- * x + a is divisible by 23 if (x % 23) + a is divisible by 23
- * x * a is divisible by 23 if (x % 23) * a is divisible by 23
- * Can keep track of the number modulo lcm (ex: 23 * 19 * 13 * 17);
+ * Computes the least common multiple (LCM) of a non-empty array of integers.
+ * Useful in AoC modular-arithmetic puzzles to keep values bounded modulo the LCM of all divisors.
  */
 export const getLcm = (numbers: number[]): number => {
   let result = numbers[0];
@@ -22,6 +15,7 @@ export const getLcm = (numbers: number[]): number => {
   return result;
 };
 
+/** Returns the sum of a non-empty array of numbers (throws `TypeError` on an empty array). */
 export const sumArray = (arr: number[]) => arr.reduce((a, b) => a + b);
 
 /**

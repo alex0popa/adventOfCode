@@ -8,7 +8,7 @@ export const directionsVectorMap = {
 /** up right down left */
 export const directionsVector = Object.values(directionsVectorMap);
 
-/** Visit all adjacent positions from a given point */
+/** Visits all 4 orthogonally adjacent positions around `(row, col)`. Does not perform bounds checking. */
 export const visitDirections = <T>(
   row: number,
   col: number,
@@ -33,6 +33,7 @@ export const aroundDirectionsVector = [
   [-1, -1], // NW
 ] as const;
 
+/** Visits all 8 surrounding positions (cardinal + diagonal) around `(row, col)`. Does not perform bounds checking. */
 export const visitAround = <T>(
   row: number,
   col: number,

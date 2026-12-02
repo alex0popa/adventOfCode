@@ -6,10 +6,12 @@ export const getAlphabet = (a: 'A' | 'a', A = a.charCodeAt(0)) =>
 
 export const containsNumbers = (str: string) => /\d/.test(str);
 
+/** Extracts all integers (including negative numbers) from a string. */
 export const extractNumbers = (str: string) => {
   return (str.match(/-?\d+/g) ?? []).map(Number);
 };
 
+/** Extracts all contiguous ASCII letter sequences (`[a-zA-Z]+`) from a string. */
 export const extractLetterGroups = (inputString: string): string[] => {
   return inputString.match(/[a-zA-Z]+/g) ?? [];
 };

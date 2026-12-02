@@ -7,7 +7,8 @@
     "test": "tsx test.ts",
     "dev": "tsx watch --include 'solutions/**/*.ts' --include 'helpers/**/*.ts' --include 'inputs/**' server.ts",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "author": "alex0popa",
   "license": "ISC",

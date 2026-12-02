@@ -10,6 +10,10 @@ type Previous = {
   sameDirection: number;
 };
 
+/**
+ * Min-heap shortest-path solver (Dijkstra by default; A* when heuristic estimates are provided via `addNode`).
+ * Single-use per instance (`executeAStar` mutates internal state). `Neighbor.direction` is required by the type but unused internally.
+ */
 export class PathFind {
   private nodes: Nodes = {};
   private heuristicEstimates: Record<string, number> = {};
@@ -26,6 +30,7 @@ export class PathFind {
     this.endNode = endNode;
   }
 
+  /** Registers a node with its weighted outgoing neighbors and optional A* heuristic estimate. Every reachable node (including `startNode` and `endNode`) must be registered before running. */
   addNode(node: string, neighbors: Neighbor[], estimate?: number): void {
     this.nodes[node] = neighbors;
 
@@ -106,6 +111,7 @@ export class PathFind {
     throw 'No path found';
   }
 
+  /** Runs shortest-path search from `startNode` to `endNode`, returning a plain object (`Record<string, number>`) of path nodes to cumulative distances. Single-use; throws if unreachable. */
   executeAStar() {
     return this.dijkstra();
   }
